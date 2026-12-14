@@ -37,6 +37,7 @@ backups/<host-slug>/
   <snapshot-id>/
     snapshot.json
     skills-manifest.json
+    skill-sources-and-routing.json  # Private snapshots with personal skills
     plugins-manifest.json
     INSTALL.md
     SHA256SUMS
@@ -44,6 +45,8 @@ backups/<host-slug>/
 ```
 
 `snapshot.json` identifies schema version, exact host label, snapshot ID/time/timezone, OS, requested scope, actual included items, backup modes, and completeness. `plugins-manifest.json` contains the allowlisted reinstall/payload entries. Reuse the migration checklist for personal skill payloads. Preserve local modifications and required shared references.
+
+For personal skills in a private snapshot, follow [skill-source-and-routing.md](skill-source-and-routing.md). Generate the manifest from the same selected `SKILL.md` files used for the backup, include it in `SHA256SUMS`, and list its role and restore procedure in `INSTALL.md`. Check that its skill names, descriptions, and `SKILL.md` hashes agree with the selected files before upload.
 
 - Check the repository's real visibility; a README saying “private” is not evidence. In a public repository, upload the sanitized inventory and reinstall instructions. Upload source payloads there only after explicit approval of the exact selected files; otherwise use a verified private destination when full backup was requested.
 - A reinstall manifest is a useful plugin backup, but does not guarantee offline recovery or availability of an old marketplace release. State this in `backup_mode` and `INSTALL.md`. If full/offline recovery was requested and the manager cannot export a package, the run is incomplete; keep old backups and report the missing capability.
@@ -68,5 +71,7 @@ Retention covers registered backup snapshots, not every rollback archive made wh
 ## 5. Restore and report
 
 Read `latest.json`, verify the referenced manifest/checksum, compare destinations, and back up overwritten local files. If the user selected a supplemental snapshot, use its reported exact path and checksum; keep the broader snapshot available for omitted items and explain which snapshot supplies each requested item. Restore personal skill payloads and custom plugin sources with their dependencies. Reinstall official plugins with the supported manager at the recorded version if available, preserve enabled/disabled choices, and reconnect cloud services through normal sign-in. Never overwrite a live plugin cache to simulate installation. Report missing versions, unavailable plugins and manual authorization steps.
+
+If the snapshot has `skill-sources-and-routing.json`, use [the source and routing restore procedure](skill-source-and-routing.md#restore) to verify the descriptions and restore the source mappings. Older snapshots without this file retain the restore procedures for their payloads and original manifests.
 
 Report the snapshot ID/repository/revision, backed-up skills and plugins, payload versus reinstall-only coverage, verification evidence, exact remote/local snapshots removed, the retained latest copy, and any failures. Do not claim an upload, cleanup, or restoration succeeded unless its result was checked.
